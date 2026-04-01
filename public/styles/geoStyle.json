@@ -1,0 +1,30 @@
+{
+  "version": 8,
+  "name": "Countries Minimal Style",
+  "sources": {
+    "countries": {
+      "type": "geojson",
+      "data": "https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson"
+    }
+  },
+  "layers": [
+    {
+      "id": "country-fills",
+      "type": "fill",
+      "source": "countries",
+      "paint": {
+        "fill-color": "#a5d5d8",
+        "fill-opacity": 1
+      }
+    },
+    {
+      "id": "country-borders",
+      "type": "line",
+      "source": "countries",
+      "paint": {
+        "line-color": "#555",
+        "line-width": 1
+      }
+    }
+  ]
+}

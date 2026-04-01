@@ -1,0 +1,68 @@
+
+
+.time-filter {
+  position: relative;
+}
+
+.time-filter-dropdown {
+  animation: dropdownFade 0.15s ease-in-out;
+  backdrop-filter: blur(6px);
+}
+
+@keyframes dropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.date-input {
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #d1d5db; 
+  border-radius: 6px;
+  font-size: 0.875rem;
+  background-color: #ffffff;
+  color: #111827;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.date-input:focus {
+  outline: none;
+  border-color: #219653; 
+  box-shadow: 0 0 0 2px rgba(33, 150, 83, 0.2);
+}
+
+.apply-btn {
+  flex: 1;
+  background-color: #219653;
+  color: white;
+  font-weight: 500;
+  font-size: 0.875rem;
+  padding: 0.4rem 0;
+  border-radius: 6px;
+  transition: background-color 0.2s ease;
+}
+
+.apply-btn:hover {
+  background-color: #1d8649;
+}
+
+.reset-btn {
+  flex: 1;
+  background-color: #e5e7eb;
+  color: #111827;
+  font-weight: 500;
+  font-size: 0.875rem;
+  padding: 0.4rem 0;
+  border-radius: 6px;
+  transition: background-color 0.2s ease;
+}
+
+.reset-btn:hover {
+  background-color: #d1d5db;
+}

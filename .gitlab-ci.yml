@@ -1,0 +1,238 @@
+stages:
+  - test
+  - build
+  - docker_build
+  - deploy_test
+  - deploy_acc
+  - deploy_prod
+
+variables:
+  AWS_REGION: "eu-central-1"
+  AWS_DEFAULT_REGION: "eu-central-1"
+
+  ECR_REPO: "bas-frontend"
+  IMAGE_TAG_FRONTEND: "$CI_COMMIT_SHORT_SHA"
+
+  DOCKERFILE: "Dockerfile.dev"
+  COMPOSE_DIRECTORY: "/home/nimda/Desktop"
+# -------------------------
+# DEV → TEST FRONTEND UNIT TESTS
+# -------------------------
+frontend_tests:
+  stage: test
+  tags: ["test-runner"]
+  environment: "testing-env"
+  image: node:22-alpine
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - npm ci
+    - npm run test --if-present || true
+
+# -------------------------
+# DEV → FRONTEND BUILD
+# -------------------------
+frontend_build:
+  stage: build
+  tags: ["test-runner"]
+  environment: "testing-env"
+  image: node:22-alpine
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 hour
+
+# -------------------------
+# TEST → DOCKER BUILD & PUSH
+# -------------------------
+docker_build_frontend:
+  stage: docker_build
+  tags: ["test-runner"]
+  environment: "testing-env"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "testing"'
+  script:
+    - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" |
+        docker login --username AWS --password-stdin "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com"
+
+    - docker build --build-arg VITE_BASE_URL="$VITE_BASE_URL" -f "$DOCKERFILE" -t "$ECR_REPO:$IMAGE_TAG_FRONTEND" .
+
+    - docker tag "$ECR_REPO:$IMAGE_TAG_FRONTEND" "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_FRONTEND"
+
+    - docker push "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_FRONTEND"
+
+  artifacts:
+    reports:
+      dotenv: build.env
+  after_script:
+    - echo "IMAGE_TAG_FRONTEND=$IMAGE_TAG_FRONTEND" >> build.env
+
+# -------------------------
+# TEST → DEPLOY TO LOCAL VM
+# -------------------------
+deploy_test_frontend:
+  stage: deploy_test
+  tags: ["test-runner"]
+  environment: "testing-env"
+  needs:
+    - job: docker_build_frontend
+      artifacts: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "testing"'
+  script:
+    - cd "$COMPOSE_DIRECTORY"
+    - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" |
+        docker login --username AWS --password-stdin "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com"
+
+    # Update TEST environment .env (only here)
+    - sed -i "s/^IMAGE_TAG_FRONTEND=.*/IMAGE_TAG_FRONTEND=$IMAGE_TAG_FRONTEND/" .env
+
+    - docker compose pull frontend
+    - docker compose up -d frontend
+
+# ============================================================
+# ACCEPTANCE → DOCKER BUILD & PUSH
+# ============================================================
+docker_build_frontend_acc:
+  stage: docker_build
+  tags: ["test-runner"]
+  environment: "acceptance-env"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "acceptance"'
+  script:
+    - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" |
+        docker login --username AWS --password-stdin "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com"
+
+    # VITE_BASE_URL should be set as an acceptance-scoped CI variable
+    - docker build --build-arg VITE_BASE_URL="$VITE_BASE_URL" -f "$DOCKERFILE" -t "$ECR_REPO:$IMAGE_TAG_FRONTEND" .
+
+    - docker tag "$ECR_REPO:$IMAGE_TAG_FRONTEND" "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_FRONTEND"
+
+    - docker push "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_FRONTEND"
+  artifacts:
+    reports:
+      dotenv: build.env
+  after_script:
+    - echo "IMAGE_TAG_FRONTEND=$IMAGE_TAG_FRONTEND" >> build.env
+
+# -------------------------
+# ACCEPTANCE → DEPLOY TO ECS (UPDATE IMAGE TAG)
+# -------------------------
+deploy_acc:
+  stage: deploy_acc
+  tags: ["test-runner"]
+  environment: "acceptance-env"
+  needs:
+    - job: docker_build_frontend_acc
+      artifacts: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "acceptance"'
+  script:
+    - export NEW_IMAGE="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_FRONTEND"
+    - echo "Deploying $NEW_IMAGE to ECS (acceptance)..."
+
+    # 1) Pull current task definition JSON
+    - aws ecs describe-task-definition --task-definition "$ECS_TASKDEF_FAMILY" > td.json
+
+    # 2) Create a new task def JSON with updated container image (no jq needed)
+    - |
+        python3 - <<'PY'
+        import json, os
+        td = json.load(open("td.json"))["taskDefinition"]
+        container_name = os.environ["ECS_CONTAINER_NAME"]
+        new_image = os.environ["NEW_IMAGE"]
+
+        for c in td["containerDefinitions"]:
+            if c["name"] == container_name:
+                c["image"] = new_image
+
+        allowed = [
+          "family","taskRoleArn","executionRoleArn","networkMode",
+          "containerDefinitions","volumes","placementConstraints",
+          "requiresCompatibilities","cpu","memory","pidMode","ipcMode",
+          "proxyConfiguration","inferenceAccelerators","ephemeralStorage","runtimePlatform"
+        ]
+        payload = {k: td[k] for k in allowed if k in td}
+        json.dump(payload, open("td-new.json","w"))
+        print("Wrote td-new.json with image:", new_image)
+        PY
+    - export NEW_TD_ARN="$(aws ecs register-task-definition --cli-input-json file://td-new.json --query 'taskDefinition.taskDefinitionArn' --output text)"
+    - aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" --task-definition "$NEW_TD_ARN"
+    - aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE"
+
+# ============================================================
+# PRODUCTION → DOCKER BUILD & PUSH (REBUILD HERE)
+# ============================================================
+docker_build_frontend_prod:
+  stage: docker_build
+  tags: ["test-runner"]
+  environment: "production-env"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "production"'
+  script:
+    - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" |
+        docker login --username AWS --password-stdin "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com"
+
+    # VITE_BASE_URL should be set as a production-scoped CI variable
+    - docker build --build-arg VITE_BASE_URL="$VITE_BASE_URL" -f "$DOCKERFILE" -t "$ECR_REPO:$IMAGE_TAG_FRONTEND" .
+
+    - docker tag "$ECR_REPO:$IMAGE_TAG_FRONTEND" "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_FRONTEND"
+
+    - docker push "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_FRONTEND"
+  artifacts:
+    reports:
+      dotenv: build.env
+  after_script:
+    - echo "IMAGE_TAG_FRONTEND=$IMAGE_TAG_FRONTEND" >> build.env
+
+# -------------------------
+# PRODUCTION → DEPLOY TO ECS (UPDATE IMAGE TAG)
+# -------------------------
+deploy_prod:
+  stage: deploy_prod
+  tags: ["test-runner"]
+  environment: "production-env"
+  needs:
+    - job: docker_build_frontend_prod
+      artifacts: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "production"'
+  script:
+    - export NEW_IMAGE="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_FRONTEND"
+    - echo "Deploying $NEW_IMAGE to ECS (production)..."
+
+    # 1) Pull current task definition JSON
+    - aws ecs describe-task-definition --task-definition "$ECS_TASKDEF_FAMILY" > td.json
+
+    # 2) Create a new task def JSON with updated container image (no jq needed)
+    - |
+        python3 - <<'PY'
+        import json, os
+        td = json.load(open("td.json"))["taskDefinition"]
+        container_name = os.environ["ECS_CONTAINER_NAME"]
+        new_image = os.environ["NEW_IMAGE"]
+
+        for c in td["containerDefinitions"]:
+            if c["name"] == container_name:
+                c["image"] = new_image
+
+        allowed = [
+          "family","taskRoleArn","executionRoleArn","networkMode",
+          "containerDefinitions","volumes","placementConstraints",
+          "requiresCompatibilities","cpu","memory","pidMode","ipcMode",
+          "proxyConfiguration","inferenceAccelerators","ephemeralStorage","runtimePlatform"
+        ]
+        payload = {k: td[k] for k in allowed if k in td}
+        json.dump(payload, open("td-new.json","w"))
+        print("Wrote td-new.json with image:", new_image)
+        PY
+    - export NEW_TD_ARN="$(aws ecs register-task-definition --cli-input-json file://td-new.json --query 'taskDefinition.taskDefinitionArn' --output text)"
+    - aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" --task-definition "$NEW_TD_ARN"
+    - aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE"
+
+

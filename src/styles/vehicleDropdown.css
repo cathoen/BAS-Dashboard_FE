@@ -1,0 +1,61 @@
+
+.dashboard-card {
+  background-color: #ffffff;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.dark .dashboard-card {
+  background-color: #1f2937;
+}
+
+.vehicle-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.vehicle-table th,
+.vehicle-table td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb; 
+}
+
+.vehicle-table th {
+  background-color: #f9fafb; 
+  font-weight: 600;
+}
+
+.dark .vehicle-table th {
+  background-color: #1f2937; 
+  color: #f3f4f6; 
+}
+
+.vehicle-table tr:hover {
+  background-color: #f3f4f6; 
+}
+
+.dark .vehicle-table tr:hover {
+  background-color: #374151; 
+}
+
+.loading-text {
+  color: #6b7280; 
+  font-style: italic;
+}
+
+.no-data-text {
+  color: #9ca3af; 
+  font-style: italic;
+  text-align: center;
+  margin-top: 1rem;
+}
+
+
+.chart-container {
+  height: 300px;
+  width: 100%;
+  margin-top: 1rem;
+}

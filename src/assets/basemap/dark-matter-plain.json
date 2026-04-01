@@ -1,0 +1,1125 @@
+{
+  "version": 8,
+  "name": "Dark Matter",
+  "metadata": { "maputnik:renderer": "mbgljs" },
+  "sources": {
+    "carto": {
+      "type": "vector",
+      "url": "https://tiles.basemaps.cartocdn.com/vector/carto.streets/v1/tiles.json"
+    }
+  },
+  "sprite": "https://tiles.basemaps.cartocdn.com/gl/dark-matter-gl-style/sprite",
+  "glyphs": "https://tiles.basemaps.cartocdn.com/fonts/{fontstack}/{range}.pbf",
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "layout": { "visibility": "visible" },
+      "paint": { "background-color": "#0e0e0e", "background-opacity": 1 }
+    },
+    {
+      "id": "landcover",
+      "type": "fill",
+      "source": "carto",
+      "source-layer": "landcover",
+      "filter": [
+        "any",
+        ["==", "class", "wood"],
+        ["==", "class", "grass"],
+        ["==", "subclass", "recreation_ground"]
+      ],
+      "paint": {
+        "fill-color": {
+          "stops": [
+            [8, "#0e0e0e"],
+            [9, "#0e0e0e"],
+            [11, "#0e0e0e"],
+            [13, "#0e0e0e"],
+            [15, "#0e0e0e"]
+          ]
+        },
+        "fill-opacity": 1
+      }
+    },
+    {
+      "id": "park_national_park",
+      "type": "fill",
+      "source": "carto",
+      "source-layer": "park",
+      "minzoom": 9,
+      "filter": ["all", ["==", "class", "national_park"]],
+      "layout": { "visibility": "visible" },
+      "paint": {
+        "fill-color": {
+          "stops": [
+            [8, "#0e0e0e"],
+            [9, "#0e0e0e"],
+            [11, "#0e0e0e"],
+            [13, "#0e0e0e"],
+            [15, "#0e0e0e"]
+          ]
+        },
+        "fill-opacity": 1,
+        "fill-translate-anchor": "map"
+      }
+    },
+    {
+      "id": "park_nature_reserve",
+      "type": "fill",
+      "source": "carto",
+      "source-layer": "park",
+      "minzoom": 0,
+      "filter": ["all", ["==", "class", "nature_reserve"]],
+      "layout": { "visibility": "visible" },
+      "paint": {
+        "fill-color": {
+          "stops": [
+            [8, "#0e0e0e"],
+            [9, "#0e0e0e"],
+            [11, "#0e0e0e"],
+            [13, "#0e0e0e"],
+            [15, "#0e0e0e"]
+          ]
+        },
+        "fill-antialias": true,
+        "fill-opacity": {
+          "stops": [
+            [6, 0.7],
+            [9, 0.9]
+          ]
+        }
+      }
+    },
+    {
+      "id": "landuse_residential",
+      "type": "fill",
+      "source": "carto",
+      "source-layer": "landuse",
+      "minzoom": 6,
+      "filter": ["any", ["==", "class", "residential"]],
+      "paint": {
+        "fill-color": {
+          "stops": [
+            [5, "rgba(0, 0, 0, 0.5)"],
+            [8, "rgba(0, 0, 0, 0.45)"],
+            [9, "rgba(0, 0, 0, 0.4)"],
+            [11, "rgba(0, 0, 0, 0.35)"],
+            [13, "rgba(0, 0, 0, 0.3)"],
+            [15, "rgba(0, 0, 0, 0.25)"],
+            [16, "rgba(0, 0, 0, 0.15)"]
+          ]
+        },
+        "fill-opacity": {
+          "stops": [
+            [6, 0.6],
+            [9, 1]
+          ]
+        }
+      }
+    },
+    {
+      "id": "landuse",
+      "type": "fill",
+      "source": "carto",
+      "source-layer": "landuse",
+      "filter": [
+        "any",
+        ["==", "class", "cemetery"],
+        ["==", "class", "stadium"]
+      ],
+      "paint": {
+        "fill-color": {
+          "stops": [
+            [8, "#0e0e0e"],
+            [9, "#0e0e0e"],
+            [11, "#0e0e0e"],
+            [13, "#0e0e0e"],
+            [15, "#0e0e0e"]
+          ]
+        }
+      }
+    },
+    {
+      "id": "waterway",
+      "type": "line",
+      "source": "carto",
+      "source-layer": "waterway",
+      "paint": {
+        "line-color": "rgba(63, 90, 109, 1)",
+        "line-width": {
+          "stops": [
+            [8, 0.5],
+            [9, 1],
+            [15, 2],
+            [16, 3]
+          ]
+        }
+      }
+    },
+    {
+      "id": "boundary_state",
+      "type": "line",
+      "source": "carto",
+      "source-layer": "boundary",
+      "minzoom": 4,
+      "filter": ["all", ["==", "admin_level", 4], ["==", "maritime", 0]],
+      "paint": {
+        "line-color": {
+          "stops": [
+            [4, "#222"],
+            [5, "#222"],
+            [6, "#2C353C"]
+          ]
+        },
+        "line-width": {
+          "stops": [
+            [4, 0.5],
+            [7, 1]
+          ]
+        },
+        "line-dasharray": {
+          "stops": [
+            [6, [1]],
+            [7, [2, 2]]
+          ]
+        }
+      }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "carto",
+      "source-layer": "water",
+      "minzoom": 0,
+      "maxzoom": 24,
+      "filter": ["all", ["==", "$type", "Polygon"]],
+      "layout": { "visibility": "visible" },
+      "paint": {
+        "fill-color": "#2C353C",
+        "fill-antialias": true,
+        "fill-translate-anchor": "map",
+        "fill-opacity": 1
+      }
+    },
+    {
+      "id": "water_shadow",
+      "type": "fill",
+      "source": "carto",
+      "source-layer": "water",
+      "minzoom": 0,
+      "filter": ["all", ["==", "$type", "Polygon"]],
+      "layout": { "visibility": "visible" },
+      "paint": {
+        "fill-color": "transparent",
+        "fill-antialias": true,
+        "fill-translate-anchor": "map",
+        "fill-opacity": 1,
+        "fill-translate": {
+          "stops": [
+            [0, [0, 2]],
+            [6, [0, 1]],
+            [14, [0, 1]],
+            [17, [0, 2]]
+          ]
+        }
+      }
+    },
+    {
+      "id": "building",
+      "type": "fill",
+      "source": "carto",
+      "source-layer": "building",
+      "layout": { "visibility": "visible" },
+      "paint": {
+        "fill-color": {
+          "base": 1,
+          "stops": [
+            [15.5, "transparent"],
+            [16, "transparent"]
+          ]
+        },
+        "fill-antialias": true
+      }
+    },
+    {
+      "id": "building-top",
+      "type": "fill",
+      "source": "carto",
+      "source-layer": "building",
+      "layout": { "visibility": "visible" },
+      "paint": {
+        "fill-translate": {
+          "base": 1,
+          "stops": [
+            [14, [0, 0]],
+            [16, [-2, -2]]
+          ]
+        },
+        "fill-outline-color": "#0e0e0e",
+        "fill-color": "rgba(57, 57, 57, 1)",
+        "fill-opacity": {
+          "base": 1,
+          "stops": [
+            [13, 0],
+            [16, 1]
+          ]
+        }
+      }
+    },
+    {
+      "id": "waterway_label",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "waterway",
+      "filter": ["all", ["has", "name"], ["==", "class", "river"]],
+      "layout": {
+        "text-field": "{name_en}",
+        "text-font": [
+          "Montserrat Regular Italic",
+          "Open Sans Italic",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "symbol-placement": "line",
+        "symbol-spacing": 300,
+        "symbol-avoid-edges": false,
+        "text-size": {
+          "stops": [
+            [9, 8],
+            [10, 9]
+          ]
+        },
+        "text-padding": 2,
+        "text-pitch-alignment": "auto",
+        "text-rotation-alignment": "auto",
+        "text-offset": {
+          "stops": [
+            [6, [0, -0.2]],
+            [11, [0, -0.4]],
+            [12, [0, -0.6]]
+          ]
+        },
+        "text-letter-spacing": 0,
+        "text-keep-upright": true
+      },
+      "paint": {
+        "text-color": "rgba(164, 164, 164, 1)",
+        "text-halo-color": "#181818",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "watername_ocean",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "water_name",
+      "minzoom": 0,
+      "maxzoom": 5,
+      "filter": [
+        "all",
+        ["has", "name"],
+        ["==", "$type", "Point"],
+        ["==", "class", "ocean"]
+      ],
+      "layout": {
+        "text-field": "{name}",
+        "symbol-placement": "point",
+        "text-size": {
+          "stops": [
+            [0, 13],
+            [2, 14],
+            [4, 18]
+          ]
+        },
+        "text-font": [
+          "Montserrat Medium Italic",
+          "Open Sans Italic",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-line-height": 1.2,
+        "text-padding": 2,
+        "text-allow-overlap": false,
+        "text-ignore-placement": false,
+        "text-pitch-alignment": "auto",
+        "text-rotation-alignment": "auto",
+        "text-max-width": 6,
+        "text-letter-spacing": 0.1
+      },
+      "paint": {
+        "text-color": "rgba(109, 123, 129, 1)",
+        "text-halo-color": "rgba(0,0,0,0.7)",
+        "text-halo-width": 1,
+        "text-halo-blur": 0
+      }
+    },
+    {
+      "id": "watername_sea",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "water_name",
+      "minzoom": 5,
+      "filter": [
+        "all",
+        ["has", "name"],
+        ["==", "$type", "Point"],
+        ["==", "class", "sea"]
+      ],
+      "layout": {
+        "text-field": "{name}",
+        "symbol-placement": "point",
+        "text-size": 12,
+        "text-font": [
+          "Montserrat Medium Italic",
+          "Open Sans Italic",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-line-height": 1.2,
+        "text-padding": 2,
+        "text-allow-overlap": false,
+        "text-ignore-placement": false,
+        "text-pitch-alignment": "auto",
+        "text-rotation-alignment": "auto",
+        "text-max-width": 6,
+        "text-letter-spacing": 0.1
+      },
+      "paint": {
+        "text-color": "#3c3c3c",
+        "text-halo-color": "rgba(0,0,0,0.7)",
+        "text-halo-width": 1,
+        "text-halo-blur": 0
+      }
+    },
+    {
+      "id": "watername_lake",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "water_name",
+      "minzoom": 4,
+      "filter": [
+        "all",
+        ["has", "name"],
+        ["==", "$type", "Point"],
+        ["==", "class", "lake"]
+      ],
+      "layout": {
+        "text-field": {
+          "stops": [
+            [8, "{name_en}"],
+            [13, "{name}"]
+          ]
+        },
+        "symbol-placement": "point",
+        "text-size": {
+          "stops": [
+            [13, 9],
+            [14, 10],
+            [15, 11],
+            [16, 12],
+            [17, 13]
+          ]
+        },
+        "text-font": [
+          "Montserrat Regular Italic",
+          "Open Sans Italic",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-line-height": 1.2,
+        "text-padding": 2,
+        "text-allow-overlap": false,
+        "text-ignore-placement": false,
+        "text-pitch-alignment": "auto",
+        "text-rotation-alignment": "auto"
+      },
+      "paint": {
+        "text-color": "rgba(155, 155, 155, 1)",
+        "text-halo-color": "#181818",
+        "text-halo-width": 1,
+        "text-halo-blur": 1
+      }
+    },
+    {
+      "id": "watername_lake_line",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "water_name",
+      "filter": ["all", ["has", "name"], ["==", "$type", "LineString"]],
+      "layout": {
+        "text-field": {
+          "stops": [
+            [8, "{name_en}"],
+            [13, "{name}"]
+          ]
+        },
+        "symbol-placement": "line",
+        "text-size": {
+          "stops": [
+            [13, 9],
+            [14, 10],
+            [15, 11],
+            [16, 12],
+            [17, 13]
+          ]
+        },
+        "text-font": [
+          "Montserrat Regular Italic",
+          "Open Sans Italic",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "symbol-spacing": 350,
+        "text-pitch-alignment": "auto",
+        "text-rotation-alignment": "auto",
+        "text-line-height": 1.2
+      },
+      "paint": {
+        "text-color": "#444",
+        "text-halo-color": "#181818",
+        "text-halo-width": 1,
+        "text-halo-blur": 1
+      }
+    },
+    {
+      "id": "place_hamlet",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "place",
+      "minzoom": 12,
+      "maxzoom": 16,
+      "filter": [
+        "any",
+        ["==", "class", "neighbourhood"],
+        ["==", "class", "hamlet"]
+      ],
+      "layout": {
+        "text-field": {
+          "stops": [
+            [8, "{name_en}"],
+            [14, "{name}"]
+          ]
+        },
+        "text-font": [
+          "Montserrat Regular",
+          "Open Sans Regular",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-size": {
+          "stops": [
+            [13, 8],
+            [14, 10],
+            [16, 11]
+          ]
+        },
+        "icon-image": "",
+        "icon-offset": [16, 0],
+        "text-anchor": "center",
+        "icon-size": 1,
+        "text-max-width": 10,
+        "text-keep-upright": true,
+        "text-offset": [0.2, 0.2],
+        "text-transform": {
+          "stops": [
+            [12, "none"],
+            [14, "uppercase"]
+          ]
+        }
+      },
+      "paint": {
+        "text-color": "rgba(182, 180, 180, 1)",
+        "icon-color": "#666",
+        "icon-translate-anchor": "map",
+        "text-halo-color": "rgba(53, 52, 52, 1)",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "place_suburbs",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "place",
+      "minzoom": 12,
+      "maxzoom": 16,
+      "filter": ["all", ["==", "class", "suburb"]],
+      "layout": {
+        "text-field": {
+          "stops": [
+            [8, "{name_en}"],
+            [13, "{name}"]
+          ]
+        },
+        "text-font": [
+          "Montserrat Regular",
+          "Open Sans Regular",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-size": {
+          "stops": [
+            [12, 9],
+            [13, 10],
+            [14, 11],
+            [15, 12],
+            [16, 13]
+          ]
+        },
+        "icon-image": "",
+        "icon-offset": [16, 0],
+        "text-anchor": "center",
+        "icon-size": 1,
+        "text-max-width": 10,
+        "text-keep-upright": true,
+        "text-offset": [0.2, 0.2],
+        "text-transform": {
+          "stops": [
+            [8, "none"],
+            [12, "uppercase"]
+          ]
+        }
+      },
+      "paint": {
+        "text-color": "#666",
+        "icon-color": "#666",
+        "icon-translate-anchor": "map",
+        "text-halo-color": "#222",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "place_villages",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "place",
+      "minzoom": 10,
+      "maxzoom": 16,
+      "filter": ["all", ["==", "class", "village"]],
+      "layout": {
+        "text-field": {
+          "stops": [
+            [8, "{name_en}"],
+            [13, "{name}"]
+          ]
+        },
+        "text-font": [
+          "Montserrat Medium",
+          "Open Sans Bold",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-size": {
+          "stops": [
+            [10, 9],
+            [12, 10],
+            [13, 11],
+            [14, 12],
+            [16, 13]
+          ]
+        },
+        "icon-image": "",
+        "icon-offset": [16, 0],
+        "text-anchor": "center",
+        "icon-size": 1,
+        "text-max-width": 10,
+        "text-keep-upright": true,
+        "text-offset": [0.2, 0.2],
+        "text-transform": "none"
+      },
+      "paint": {
+        "text-color": "rgba(154, 153, 153, 1)",
+        "icon-color": "#666",
+        "icon-translate-anchor": "map",
+        "text-halo-color": "#222",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "place_town",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "place",
+      "minzoom": 8,
+      "maxzoom": 14,
+      "filter": ["all", ["==", "class", "town"]],
+      "layout": {
+        "text-field": {
+          "stops": [
+            [8, "{name_en}"],
+            [13, "{name}"]
+          ]
+        },
+        "text-font": [
+          "Montserrat Medium",
+          "Open Sans Bold",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-size": {
+          "stops": [
+            [8, 10],
+            [9, 10],
+            [10, 11],
+            [13, 14],
+            [14, 15]
+          ]
+        },
+        "icon-image": "",
+        "icon-offset": [16, 0],
+        "text-anchor": "center",
+        "icon-size": 1,
+        "text-max-width": 10,
+        "text-keep-upright": true,
+        "text-offset": [0.2, 0.2],
+        "text-transform": "none"
+      },
+      "paint": {
+        "text-color": "rgba(204, 208, 228, 1)",
+        "icon-color": "#666",
+        "icon-translate-anchor": "map",
+        "text-halo-color": "#222",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "place_country_2",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "place",
+      "minzoom": 3,
+      "maxzoom": 10,
+      "filter": [
+        "all",
+        ["==", "class", "country"],
+        [">=", "rank", 3],
+        ["has", "iso_a2"]
+      ],
+      "layout": {
+        "text-field": "{name_en}",
+        "text-font": [
+          "Montserrat Medium",
+          "Open Sans Bold",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-size": {
+          "stops": [
+            [3, 10],
+            [5, 11],
+            [6, 12],
+            [7, 13],
+            [8, 14]
+          ]
+        },
+        "text-transform": "uppercase"
+      },
+      "paint": {
+        "text-color": {
+          "stops": [
+            [3, "rgba(157, 157, 157, 1)"],
+            [5, "rgba(114, 114, 114, 1)"],
+            [6, "rgba(112, 112, 112, 1)"]
+          ]
+        },
+        "text-halo-color": "#111",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "place_country_1",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "place",
+      "minzoom": 2,
+      "maxzoom": 7,
+      "filter": ["all", ["==", "class", "country"], ["<=", "rank", 2]],
+      "layout": {
+        "text-field": "{name_en}",
+        "text-font": [
+          "Montserrat Medium",
+          "Open Sans Bold",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-size": {
+          "stops": [
+            [3, 11],
+            [4, 12],
+            [5, 13],
+            [6, 14]
+          ]
+        },
+        "text-transform": "uppercase",
+        "text-max-width": {
+          "stops": [
+            [2, 6],
+            [3, 6],
+            [4, 9],
+            [5, 12]
+          ]
+        }
+      },
+      "paint": {
+        "text-color": {
+          "stops": [
+            [3, "rgba(158, 182, 189, 1)"],
+            [5, "rgba(118, 126, 137, 1)"],
+            [6, "rgba(120, 141, 147, 1)"]
+          ]
+        },
+        "text-halo-color": "#111",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "place_state",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "place",
+      "minzoom": 5,
+      "maxzoom": 10,
+      "filter": ["all", ["==", "class", "state"], ["<=", "rank", 4]],
+      "layout": {
+        "text-field": "{name_en}",
+        "text-font": [
+          "Montserrat Medium",
+          "Open Sans Bold",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-size": {
+          "stops": [
+            [5, 12],
+            [7, 14]
+          ]
+        },
+        "text-transform": "uppercase",
+        "text-max-width": 9
+      },
+      "paint": {
+        "text-color": "rgba(203, 230, 230, 1)",
+        "text-halo-color": "#111",
+        "text-halo-width": 0
+      }
+    },
+    {
+      "id": "place_continent",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "place",
+      "minzoom": 0,
+      "maxzoom": 2,
+      "filter": ["all", ["==", "class", "continent"]],
+      "layout": {
+        "text-field": "{name_en}",
+        "text-font": [
+          "Montserrat Medium",
+          "Open Sans Bold",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-transform": "uppercase",
+        "text-size": 14,
+        "text-letter-spacing": 0.1,
+        "text-max-width": 9,
+        "text-justify": "center",
+        "text-keep-upright": false
+      },
+      "paint": {
+        "text-color": "rgba(135, 164, 179, 1)",
+        "text-halo-color": "#111",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "place_city_r6",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "place",
+      "minzoom": 8,
+      "maxzoom": 15,
+      "filter": ["all", ["==", "class", "city"], [">=", "rank", 6]],
+      "layout": {
+        "text-field": {
+          "stops": [
+            [8, "{name_en}"],
+            [13, "{name}"]
+          ]
+        },
+        "text-font": [
+          "Montserrat Medium",
+          "Open Sans Bold",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-size": {
+          "stops": [
+            [8, 12],
+            [9, 13],
+            [10, 14],
+            [13, 17],
+            [14, 20]
+          ]
+        },
+        "icon-image": "",
+        "icon-offset": [16, 0],
+        "text-anchor": "center",
+        "icon-size": 1,
+        "text-max-width": 10,
+        "text-keep-upright": true,
+        "text-offset": [0.2, 0.2],
+        "text-transform": "uppercase"
+      },
+      "paint": {
+        "text-color": "rgba(168, 176, 180, 1)",
+        "icon-color": "#666",
+        "icon-translate-anchor": "map",
+        "text-halo-color": "#222",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "place_city_r5",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "place",
+      "minzoom": 8,
+      "maxzoom": 15,
+      "filter": [
+        "all",
+        ["==", "class", "city"],
+        [">=", "rank", 0],
+        ["<=", "rank", 5]
+      ],
+      "layout": {
+        "text-field": {
+          "stops": [
+            [8, "{name_en}"],
+            [13, "{name}"]
+          ]
+        },
+        "text-font": [
+          "Montserrat Medium",
+          "Open Sans Bold",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-size": {
+          "stops": [
+            [8, 14],
+            [10, 16],
+            [13, 19],
+            [14, 22]
+          ]
+        },
+        "icon-image": "",
+        "icon-offset": [16, 0],
+        "text-anchor": "center",
+        "icon-size": 1,
+        "text-max-width": 10,
+        "text-keep-upright": true,
+        "text-offset": [0.2, 0.2],
+        "text-transform": "uppercase"
+      },
+      "paint": {
+        "text-color": "rgba(211, 228, 236, 1)",
+        "icon-color": "#666",
+        "icon-translate-anchor": "map",
+        "text-halo-color": "#222",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "place_city_dot_r7",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "place",
+      "minzoom": 6,
+      "maxzoom": 7,
+      "filter": ["all", ["==", "class", "city"], ["<=", "rank", 7]],
+      "layout": {
+        "text-field": "{name_en}",
+        "text-font": [
+          "Montserrat Medium",
+          "Open Sans Bold",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-size": 12,
+        "icon-image": "circle-11",
+        "icon-offset": [16, 5],
+        "text-anchor": "right",
+        "icon-size": 0.4,
+        "text-max-width": 8,
+        "text-keep-upright": true,
+        "text-offset": [0.2, 0.2]
+      },
+      "paint": {
+        "text-color": "rgba(174, 191, 207, 1)",
+        "icon-color": "rgba(94, 105, 106, 1)",
+        "icon-translate-anchor": "map",
+        "text-halo-color": "#222",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "place_city_dot_r4",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "place",
+      "minzoom": 5,
+      "maxzoom": 7,
+      "filter": ["all", ["==", "class", "city"], ["<=", "rank", 4]],
+      "layout": {
+        "text-field": "{name_en}",
+        "text-font": [
+          "Montserrat Medium",
+          "Open Sans Bold",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-size": 12,
+        "icon-image": "circle-11",
+        "icon-offset": [16, 5],
+        "text-anchor": "right",
+        "icon-size": 0.4,
+        "text-max-width": 8,
+        "text-keep-upright": true,
+        "text-offset": [0.2, 0.2]
+      },
+      "paint": {
+        "text-color": "rgba(233, 239, 246, 1)",
+        "icon-color": "#666",
+        "icon-translate-anchor": "map",
+        "text-halo-color": "#222",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "place_city_dot_r2",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "place",
+      "minzoom": 4,
+      "maxzoom": 7,
+      "filter": ["all", ["==", "class", "city"], ["<=", "rank", 2]],
+      "layout": {
+        "text-field": "{name_en}",
+        "text-font": [
+          "Montserrat Medium",
+          "Open Sans Bold",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-size": 12,
+        "icon-image": "circle-11",
+        "icon-offset": [16, 5],
+        "text-anchor": "right",
+        "icon-size": 0.4,
+        "text-max-width": 8,
+        "text-keep-upright": true,
+        "text-offset": [0.2, 0.2]
+      },
+      "paint": {
+        "text-color": "rgba(175, 194, 217, 1)",
+        "icon-color": "rgba(131, 164, 189, 1)",
+        "icon-translate-anchor": "map",
+        "text-halo-color": "#222",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "place_city_dot_z7",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "place",
+      "minzoom": 7,
+      "maxzoom": 8,
+      "filter": [
+        "all",
+        ["!has", "capital"],
+        ["!in", "class", "country", "state"]
+      ],
+      "layout": {
+        "text-field": "{name_en}",
+        "text-font": [
+          "Montserrat Medium",
+          "Open Sans Bold",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-size": 12,
+        "icon-image": "circle-11",
+        "icon-offset": [16, 5],
+        "text-anchor": "right",
+        "icon-size": 0.4,
+        "text-max-width": 8,
+        "text-keep-upright": true,
+        "text-offset": [0.2, 0.2]
+      },
+      "paint": {
+        "text-color": "rgba(160, 179, 191, 1)",
+        "icon-color": "rgba(113, 128, 147, 1)",
+        "icon-translate-anchor": "map",
+        "text-halo-color": "#222",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "place_capital_dot_z7",
+      "type": "symbol",
+      "source": "carto",
+      "source-layer": "place",
+      "minzoom": 7,
+      "maxzoom": 8,
+      "filter": ["all", [">", "capital", 0]],
+      "layout": {
+        "text-field": "{name_en}",
+        "text-font": [
+          "Montserrat Medium",
+          "Open Sans Bold",
+          "Noto Sans Regular",
+          "HanWangHeiLight Regular",
+          "NanumBarunGothic Regular"
+        ],
+        "text-size": 12,
+        "icon-image": "circle-11",
+        "icon-offset": [16, 5],
+        "text-anchor": "right",
+        "icon-size": 0.4,
+        "text-max-width": 8,
+        "text-keep-upright": true,
+        "text-offset": [0.2, 0.2],
+        "text-transform": "uppercase"
+      },
+      "paint": {
+        "text-color": "rgba(177, 201, 214, 1)",
+        "icon-color": "#666",
+        "icon-translate-anchor": "map",
+        "text-halo-color": "#222",
+        "text-halo-width": 1
+      }
+    }
+  ],
+  "id": "voyager",
+  "owner": "Carto"
+}
